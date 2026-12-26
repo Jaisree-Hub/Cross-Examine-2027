@@ -1,10 +1,13 @@
 import random
 import uuid
 from datetime import datetime, timezone
+from pathlib import Path
 from typing import Any, Dict, List
 
 from fastapi import FastAPI, File, Form, HTTPException, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import FileResponse
+from fastapi.staticfiles import StaticFiles
 
 from database import init_db
 from extractor import extract_bundle_pages
@@ -200,3 +203,15 @@ async def analyze_bundle(
         "pages": pages,
         "analyzedAt": datetime.now(timezone.utc).isoformat().replace("+00:00", "Z"),
     }
+
+
+FRONTEND_DIR = Path(__file__).resolve().parent.parent / "Frontend"
+
+
+@app.get("/")
+def serve_home() -> FileResponse:
+    return FileResponse(FRONTEND_DIR / "uiux.html")
+
+
+if FRONTEND_DIR.exists():
+    app.mount("/", StaticFiles(directory=FRONTEND_DIR, html=True), name="frontend")
