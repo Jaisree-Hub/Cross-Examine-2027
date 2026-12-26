@@ -1,0 +1,679 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cross-Exmine — Trial Dossier &amp; Evidence Chamber</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500;1,600&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Playfair+Display:ital,wght@0,600;1,500&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="./design.css" />
+</head>
+<body>
+  <!-- Sticky Top Chamber Header -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand-group">
+        <div class="brand-mark" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="width:20px;height:20px;flex-shrink:0;">
+            <path d="M12 3v18"></path>
+            <path d="M8 21h8"></path>
+            <path d="M4 7h16"></path>
+            <path d="M6 7l-3 6a3 3 0 0 0 6 0L6 7z"></path>
+            <path d="M18 7l-3 6a3 3 0 0 0 6 0L18 7z"></path>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <span class="brand-wordmark">
+            <span class="brand-accent">C</span>ross<span class="brand-hyphen" aria-hidden="true">-</span><span class="brand-accent">E</span>xmine
+          </span>
+          <span class="brand-pill"><span class="brand-accent">C</span>ubic<span class="brand-accent">S</span>olution</span>
+        </div>
+      </div>
+
+      <div class="topbar-center" aria-label="Active Case Context">
+        <div class="case-status-pill" id="topCasePill">
+          <strong id="topCaseNumber">BRIEF READY</strong>
+          <span class="case-status-sep"></span>
+          <span id="topCaseTitle">Ready for Counsel Scrutiny</span>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <button id="openLibraryBtn" type="button" class="btn btn-ghost btn-sm" aria-label="Open Case Library">
+          <svg class="icon-sm" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="width:16px;height:16px;flex-shrink:0;">
+            <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
+            <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
+          </svg>
+          <span>Case Library</span>
+          <span class="count-badge" id="libraryCountBadge">0</span>
+        </button>
+
+        <div class="chamber-status" id="systemStatusBadge" title="Local chamber & client-side PII shield active">
+          <span id="systemStatusText">Chamber Active</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Static Judicial Maxim Bar -->
+  <section class="quote-card-wrap" aria-label="Judicial Maxim">
+    <div class="quote-card">
+      <div class="quote-content" id="quoteContent">
+        <span class="quote-text" id="quoteText">Cross-examination is the greatest legal engine ever invented for the discovery of truth."</span>
+        <span class="quote-meta">
+          <span class="quote-author" id="quoteAuthor">— John Henry Wigmore</span>
+        </span>
+      </div>
+    </div>
+  </section>
+
+  <!-- Main Workspace Shell -->
+  <main class="workspace-shell">
+    <!-- Left Control Rail (340px) -->
+    <aside class="control-rail" id="controlRail" aria-label="Case Bundle & Privacy Controls">
+      <!-- Upload / Dossier Card -->
+      <section class="rail-card">
+        <p class="tagline-micro">Drop FIRs, witness statements, or medical memos to build your cross-examination.</p>
+
+        <div
+          class="dropzone"
+          id="pdfDropzone"
+          role="button"
+          tabindex="0"
+          aria-label="Upload PDF or TXT case files"
+        >
+          <input
+            id="pdfFileInput"
+            type="file"
+            accept=".pdf,.txt,application/pdf,text/plain"
+            multiple
+            hidden
+          />
+          <div class="dropzone-icon" aria-hidden="true">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="width:22px;height:22px;flex-shrink:0;">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+              <polyline points="17 8 12 3 7 8"></polyline>
+              <line x1="12" y1="3" x2="12" y2="15"></line>
+            </svg>
+          </div>
+          <p class="dropzone-title">Drop PDF or TXT case files</p>
+          <p class="dropzone-sub">or click to browse local chamber bundle</p>
+          <span class="dropzone-scripts">Tamil + English OCR</span>
+        </div>
+
+        <div class="staged-list" id="stagedFilesList" aria-live="polite"></div>
+
+        <div class="rail-cta-stack">
+          <button id="analyzeBtn" type="button" class="btn btn-gold btn-analyze">
+            <svg class="icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:18px;height:18px;flex-shrink:0;">
+              <path d="M14 13l-7.5 7.5a2.12 2.12 0 0 1-3-3L11 10"></path>
+              <path d="M16 16l6-6"></path>
+              <path d="M8 8l6-6"></path>
+              <path d="M9 7l8 8"></path>
+              <path d="M21 11l-8-8"></path>
+            </svg>
+            <span>Analyze Bundle</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- Client-Side PII Shield Toggle Card -->
+      <section class="rail-card" aria-label="Client-Side PII Shield">
+        <div class="shield-header-row">
+          <div class="shield-title-wrap">
+            <div class="shield-icon-box" id="shieldIconBox" aria-hidden="true">
+              <svg class="icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="width:18px;height:18px;flex-shrink:0;">
+                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+                <rect x="9" y="10" width="6" height="5" rx="1"></rect>
+                <path d="M10.5 10V8.5a1.5 1.5 0 0 1 3 0V10"></path>
+              </svg>
+            </div>
+            <div>
+              <div class="shield-title">Client-Side PII Shield</div>
+              <div class="shield-sub" id="shieldStatusLabel">Active · Sensitive values masked</div>
+            </div>
+          </div>
+          <button
+            id="piiShieldToggle"
+            type="button"
+            class="toggle-switch"
+            role="switch"
+            aria-checked="true"
+            aria-label="Toggle PII masking shield"
+          >
+            <span class="toggle-knob"></span>
+          </button>
+        </div>
+
+        <div class="pii-grid" id="piiMiniGrid">
+          <div class="pii-mini-stat">
+            <span class="pii-mini-label">Phone</span>
+            <span class="pii-mini-count" id="piiCountPhone">0</span>
+          </div>
+          <div class="pii-mini-stat">
+            <span class="pii-mini-label">Email</span>
+            <span class="pii-mini-count" id="piiCountEmail">0</span>
+          </div>
+          <div class="pii-mini-stat">
+            <span class="pii-mini-label">Aadhaar</span>
+            <span class="pii-mini-count" id="piiCountAadhaar">0</span>
+          </div>
+          <div class="pii-mini-stat">
+            <span class="pii-mini-label">PAN</span>
+            <span class="pii-mini-count" id="piiCountPan">0</span>
+          </div>
+        </div>
+
+        <div class="shield-footer-note">
+          <span id="piiTotalNote">0 entities shielded</span>
+          <button id="jumpPiiTabBtn" type="button" class="shield-footer-link">Open audit table →</button>
+        </div>
+      </section>
+    </aside>
+
+    <!-- Right Main Chamber Workspace -->
+    <section class="main-chamber" aria-label="Cross-Exmine Chamber Workspace">
+      <!-- Cinematic Loading State Overlay -->
+      <div class="loading-chamber" id="loadingChamber" role="status" aria-live="polite" aria-hidden="true">
+        <div class="loader-emblem" aria-hidden="true">
+          <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" style="width:34px;height:34px;flex-shrink:0;">
+            <path d="M12 3v18"></path>
+            <path d="M8 21h8"></path>
+            <path d="M4 7h16"></path>
+            <path d="M6 7l-3 6a3 3 0 0 0 6 0L6 7z"></path>
+            <path d="M18 7l-3 6a3 3 0 0 0 6 0L18 7z"></path>
+          </svg>
+        </div>
+        <h2 class="loader-title">
+          <span class="brand-accent">C</span>ross<span class="brand-hyphen" aria-hidden="true">-</span><span class="brand-accent">E</span>xmine Is Preparing Your Brief
+        </h2>
+        <p class="loader-subtitle" id="loaderFileLabel">Analyzing dossier bundle…</p>
+
+        <div class="loader-steps" id="loaderSteps">
+          <div class="loader-step" data-step="0">
+            <span class="loader-step-dot">1</span>
+            <span>Extracting Tamil/English OCR…</span>
+          </div>
+          <div class="loader-step" data-step="1">
+            <span class="loader-step-dot">2</span>
+            <span>Mapping event chronology…</span>
+          </div>
+          <div class="loader-step" data-step="2">
+            <span class="loader-step-dot">3</span>
+            <span>Auditing IPC/BNS cutoff…</span>
+          </div>
+          <div class="loader-step" data-step="3">
+            <span class="loader-step-dot">4</span>
+            <span>Applying PII shield…</span>
+          </div>
+        </div>
+
+        <div class="loader-quote" id="loaderQuote">
+          Cross-examination is the greatest legal engine ever invented for the discovery of truth."
+          <span>— John Henry Wigmore</span>
+        </div>
+      </div>
+
+      <!-- Case Header Banner -->
+      <article class="case-banner">
+        <div class="case-banner-main">
+          <div class="case-meta-row">
+            <span class="case-docket" id="caseNumberText">BRIEF READY</span>
+            <span class="pill pill-slate" id="caseCrimeText">Awaiting Upload</span>
+            <span class="pill pill-gold" id="casePosturePill">Ready</span>
+            <span class="pill pill-gold font-mono" id="caseDossierPill">Bundle</span>
+          </div>
+          <h1 class="case-title" id="caseTitleText">Ready for Counsel Scrutiny</h1>
+          <p class="case-subtitle">
+            <span id="caseCourtText">FIRs, witness statements, medical memos &amp; statutory cutoff audit</span>
+            <span class="font-mono" id="caseOffenseDateText"></span>
+            <span class="font-mono" id="caseBundleMeta">0 files · 0 pages</span>
+          </p>
+        </div>
+
+        <div class="case-banner-actions">
+          <button id="saveCaseBtn" type="button" class="btn btn-sm">
+            <svg class="icon-xs" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" style="width:14px;height:14px;flex-shrink:0;">
+              <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"></path>
+              <polyline points="17 21 17 13 7 13 7 21"></polyline>
+              <polyline points="7 3 7 8 15 8"></polyline>
+            </svg>
+            <span>Save Case</span>
+          </button>
+
+          <button id="exportBriefBtn" type="button" class="btn btn-gold-soft btn-sm">
+            <svg class="icon-xs" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" style="width:14px;height:14px;flex-shrink:0;">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+              <polyline points="7 10 12 15 17 10"></polyline>
+              <line x1="12" y1="15" x2="12" y2="3"></line>
+            </svg>
+            <span>Export Brief (.txt)</span>
+          </button>
+        </div>
+      </article>
+
+      <!-- Sleek Underline Tab Bar (4 Core Tabs) -->
+      <nav class="chamber-tabs" aria-label="Workspace Sections">
+        <div class="tab-list" role="tablist">
+          <button type="button" role="tab" class="tab-btn is-active" data-tab="overview" aria-selected="true" aria-controls="panel-overview">
+            <svg class="icon-sm" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="width:16px;height:16px;flex-shrink:0;">
+              <rect x="3" y="3" width="7" height="7" rx="1"></rect>
+              <rect x="14" y="3" width="7" height="7" rx="1"></rect>
+              <rect x="14" y="14" width="7" height="7" rx="1"></rect>
+              <rect x="3" y="14" width="7" height="7" rx="1"></rect>
+            </svg>
+            <span>Overview</span>
+          </button>
+
+          <button type="button" role="tab" class="tab-btn" data-tab="chronology" aria-selected="false" aria-controls="panel-chronology">
+            <svg class="icon-sm" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="width:16px;height:16px;flex-shrink:0;">
+              <circle cx="12" cy="12" r="9"></circle>
+              <polyline points="12 7 12 12 15.5 14"></polyline>
+            </svg>
+            <span>Chronology</span>
+            <span class="tab-count" id="tabCountChronology">0</span>
+          </button>
+
+          <button type="button" role="tab" class="tab-btn" data-tab="statutory" aria-selected="false" aria-controls="panel-statutory">
+            <svg class="icon-sm" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="width:16px;height:16px;flex-shrink:0;">
+              <path d="M12 3v18"></path>
+              <path d="M8 21h8"></path>
+              <path d="M4 7h16"></path>
+              <path d="M6 7l-3 6a3 3 0 0 0 6 0L6 7z"></path>
+              <path d="M18 7l-3 6a3 3 0 0 0 6 0L18 7z"></path>
+            </svg>
+            <span>IPC / BNS Checks</span>
+            <span class="tab-count" id="tabCountStatutory">0</span>
+          </button>
+
+          <button type="button" role="tab" class="tab-btn" data-tab="pii" aria-selected="false" aria-controls="panel-pii">
+            <svg class="icon-sm" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="width:16px;height:16px;flex-shrink:0;">
+              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+            </svg>
+            <span>PII Masked</span>
+            <span class="tab-count" id="tabCountPii">0</span>
+          </button>
+        </div>
+
+        <div class="tab-right-meta" id="cutoffMetaLabel"></div>
+      </nav>
+
+      <!-- TAB 1: OVERVIEW -->
+      <div id="panel-overview" class="tab-panel is-active" role="tabpanel">
+        <!-- 3-Card KPI Strip -->
+        <div class="kpi-strip">
+          <div class="kpi-card">
+            <div class="kpi-top">
+              <span class="kpi-label">Pages Analyzed</span>
+              <span class="kpi-icon" aria-hidden="true">
+                <svg class="icon-sm" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="width:16px;height:16px;flex-shrink:0;">
+                  <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                  <polyline points="14 2 14 8 20 8"></polyline>
+                  <line x1="8" y1="13" x2="16" y2="13"></line>
+                  <line x1="8" y1="17" x2="13" y2="17"></line>
+                </svg>
+              </span>
+            </div>
+            <div class="kpi-value" id="kpiPagesValue">0</div>
+            <div class="kpi-foot" id="kpiPagesFoot">Awaiting bundle analysis</div>
+          </div>
+
+          <div class="kpi-card">
+            <div class="kpi-top">
+              <span class="kpi-label">Key Contradictions</span>
+              <span class="kpi-icon is-crimson" aria-hidden="true">
+                <svg class="icon-sm" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" style="width:16px;height:16px;flex-shrink:0;">
+                  <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path>
+                  <line x1="12" y1="9" x2="12" y2="13"></line>
+                  <line x1="12" y1="17" x2="12.01" y2="17"></line>
+                </svg>
+              </span>
+            </div>
+            <div class="kpi-value" id="kpiContradictionsValue">0</div>
+            <div class="kpi-foot" id="kpiContradictionsFoot">Cross-document deltas</div>
+          </div>
+
+          <div class="kpi-card">
+            <div class="kpi-top">
+              <span class="kpi-label">Cutoff Status</span>
+              <span class="kpi-icon is-crimson" id="kpiCutoffIcon" aria-hidden="true">
+                <svg class="icon-sm" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="width:16px;height:16px;flex-shrink:0;">
+                  <circle cx="12" cy="12" r="9"></circle>
+                  <line x1="12" y1="8" x2="12" y2="12"></line>
+                  <line x1="12" y1="16" x2="12.01" y2="16"></line>
+                </svg>
+              </span>
+            </div>
+            <div class="kpi-value is-status" id="kpiCutoffValue">Pending</div>
+            <div class="kpi-foot" id="kpiCutoffFoot">vs. July 1, 2024 BNS/BNSS commencement</div>
+          </div>
+        </div>
+
+        <!-- Executive Brief + Key Entities -->
+        <div class="overview-grid">
+          <section class="surface-card">
+            <div class="card-header">
+              <div class="card-title-group">
+                <span class="card-kicker">Executive Brief</span>
+              </div>
+              <button id="previewBriefInlineBtn" type="button" class="btn btn-ghost btn-sm">
+                <svg class="icon-xs" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="width:14px;height:14px;flex-shrink:0;">
+                  <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                  <circle cx="12" cy="12" r="3"></circle>
+                </svg>
+                <span>Preview .txt Brief</span>
+              </button>
+            </div>
+            <p class="exec-brief-text" id="execSummaryText"></p>
+            <ul class="exec-brief-points" id="execHighlightsList"></ul>
+          </section>
+
+          <section class="surface-card">
+            <div class="card-header">
+              <div class="card-title-group">
+                <span class="card-kicker">Key Entities &amp; Citations</span>
+              </div>
+              <span class="pill pill-emerald">Verified</span>
+            </div>
+            <div class="entity-group-list" id="entitiesContainer"></div>
+          </section>
+        </div>
+
+        <!-- Contradiction Alert Cards -->
+        <section class="surface-card">
+          <div class="card-header">
+            <div class="card-title-group">
+              <svg class="icon-sm" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#EF4444" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" style="width:16px;height:16px;flex-shrink:0;">
+                <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path>
+                <line x1="12" y1="9" x2="12" y2="13"></line>
+                <line x1="12" y1="17" x2="12.01" y2="17"></line>
+              </svg>
+              <h2 class="card-title">Contradiction Alerts</h2>
+            </div>
+            <span class="card-kicker">Click any citation to inspect source page</span>
+          </div>
+          <div class="contradiction-list" id="contradictionsList"></div>
+        </section>
+      </div>
+
+      <!-- TAB 2: CHRONOLOGY -->
+      <div id="panel-chronology" class="tab-panel" role="tabpanel">
+        <section class="surface-card">
+          <div class="filter-bar">
+            <div>
+              <h2 class="card-title">Evidentiary Chronology</h2>
+              <div class="card-kicker" style="margin-top:2px;">Anchored to July 1, 2024 statutory transition</div>
+            </div>
+            <div class="segmented-pills" role="group" aria-label="Filter timeline events">
+              <button type="button" class="seg-pill is-active" data-chrono-filter="all">All Events</button>
+              <button type="button" class="seg-pill" data-chrono-filter="contradiction">Contradictions</button>
+              <button type="button" class="seg-pill" data-chrono-filter="cutoff">Cutoff / §531</button>
+            </div>
+          </div>
+          <div class="timeline" id="chronologyTimeline"></div>
+        </section>
+      </div>
+
+      <!-- TAB 3: IPC / BNS CHECKS -->
+      <div id="panel-statutory" class="tab-panel" role="tabpanel">
+        <div class="cutoff-banner">
+          <div class="card-header" style="margin-bottom:4px;">
+            <div>
+              <span class="card-kicker">Statutory Regime Audit</span>
+              <h2 class="card-title" style="margin-top:3px;">Offense Date vs. July 1, 2024 Commencement Cutoff</h2>
+            </div>
+            <span class="pill pill-gold" id="statutorySummaryPill">Pending</span>
+          </div>
+          <p style="margin:6px 0 0;font-size:12.5px;color:var(--text-secondary);" id="statutorySummaryText"></p>
+
+          <div class="cutoff-axis">
+            <div class="cutoff-regime">
+              <span class="cutoff-regime-label">Before July 1, 2024</span>
+              <span class="cutoff-regime-codes">IPC · CrPC · IEA</span>
+              <span style="font-size:11.5px;color:var(--text-muted);">Saved pending proceedings under BNSS §531</span>
+            </div>
+            <div class="cutoff-divider">
+              <span class="cutoff-divider-date">2024-07-01</span>
+              <span class="cutoff-divider-sub">Cutoff Anchor</span>
+            </div>
+            <div class="cutoff-regime is-right">
+              <span class="cutoff-regime-label">On or After July 1, 2024</span>
+              <span class="cutoff-regime-codes">BNS · BNSS · BSA</span>
+              <span style="font-size:11.5px;color:var(--text-muted);">Substantive offense &amp; procedure apply</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="statutory-grid" id="statutoryChecksGrid"></div>
+
+        <!-- BNSS §531 Transitional Guidance Callout -->
+        <aside class="amber-callout" aria-label="BNSS Section 531 Transitional Rule">
+          <div class="amber-callout-icon" aria-hidden="true">
+            <svg class="icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" style="width:18px;height:18px;flex-shrink:0;">
+              <circle cx="12" cy="12" r="9"></circle>
+              <line x1="12" y1="8" x2="12" y2="12"></line>
+              <line x1="12" y1="16" x2="12.01" y2="16"></line>
+            </svg>
+          </div>
+          <div>
+            <h3 class="amber-callout-title">Substantive Cutoff vs. Procedural Saving Rule (BNSS §531)</h3>
+            <p class="amber-callout-body" id="bnss531CalloutText"></p>
+          </div>
+        </aside>
+      </div>
+
+      <!-- TAB 4: PII MASKED -->
+      <div id="panel-pii" class="tab-panel" role="tabpanel">
+        <section class="surface-card">
+          <div class="table-toolbar">
+            <div class="search-input-wrap">
+              <svg class="icon-xs" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:14px;height:14px;flex-shrink:0;">
+                <circle cx="11" cy="11" r="8"></circle>
+                <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+              </svg>
+              <input id="piiSearchInput" type="search" class="text-input" placeholder="Search holder, category, or page…" />
+            </div>
+
+            <div class="segmented-pills" role="group" aria-label="Filter PII categories">
+              <button type="button" class="seg-pill is-active" data-pii-filter="all">All</button>
+              <button type="button" class="seg-pill" data-pii-filter="Phone">Phone</button>
+              <button type="button" class="seg-pill" data-pii-filter="Email">Email</button>
+              <button type="button" class="seg-pill" data-pii-filter="Aadhaar">Aadhaar</button>
+              <button type="button" class="seg-pill" data-pii-filter="PAN">PAN</button>
+            </div>
+
+            <span class="pill pill-emerald font-mono" id="piiTableTotalPill">0 Entities Masked</span>
+          </div>
+
+          <div class="table-scroll">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Category</th>
+                  <th>Detected Value</th>
+                  <th>Subject / Role</th>
+                  <th>Confidence</th>
+                  <th>Source</th>
+                </tr>
+              </thead>
+              <tbody id="piiTableBody"></tbody>
+            </table>
+          </div>
+        </section>
+      </div>
+    </section>
+  </main>
+
+  <footer class="app-footer">
+    <span><span class="brand-inline"><span class="brand-accent">C</span>ross<span class="brand-hyphen" aria-hidden="true">-</span><span class="brand-accent">E</span>xmine</span> by <span class="brand-inline"><span class="brand-accent">C</span>ubic<span class="brand-accent">S</span>olution</span></span>
+    <span id="backendStatusText">API: http://localhost:4000</span>
+  </footer>
+
+  <!-- Slide-Over Evidence Drawer (460px) -->
+  <div class="drawer-backdrop" id="drawerBackdrop" aria-hidden="true"></div>
+  <aside
+    class="evidence-drawer"
+    id="evidenceDrawer"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="drawerTitle"
+    aria-hidden="true"
+  >
+    <div class="drawer-header">
+      <div>
+        <div class="drawer-kicker" id="drawerKicker">Evidence Source Inspection</div>
+        <h2 class="drawer-title" id="drawerTitle">Page Citation</h2>
+      </div>
+      <button id="closeDrawerBtn" type="button" class="btn btn-ghost btn-icon btn-sm" aria-label="Close evidence drawer">
+        <svg class="icon-sm" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:16px;height:16px;flex-shrink:0;">
+          <line x1="18" y1="6" x2="6" y2="18"></line>
+          <line x1="6" y1="6" x2="18" y2="18"></line>
+        </svg>
+      </button>
+    </div>
+
+    <div class="drawer-body" id="drawerBody">
+      <div class="doc-meta-card">
+        <div class="doc-meta-item">
+          <label>Document</label>
+          <div id="drawerDocName">—</div>
+        </div>
+        <div class="doc-meta-item">
+          <label>Script &amp; OCR</label>
+          <div id="drawerScriptMeta">—</div>
+        </div>
+        <div class="doc-meta-item" style="grid-column: span 2;">
+          <label>Section Header</label>
+          <div id="drawerSectionName">—</div>
+        </div>
+      </div>
+
+      <div class="excerpt-paper">
+        <div class="excerpt-header">
+          <span id="drawerPageBadge">Page —</span>
+          <span class="pill pill-emerald" id="drawerVerifiedBadge">Verified Extract</span>
+        </div>
+        <p class="excerpt-text" id="drawerExcerptText"></p>
+        <div class="excerpt-tamil" id="drawerTamilBlock">
+          <span class="excerpt-tamil-label">Tamil Original / Counsel Note</span>
+          <div id="drawerTamilText"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="drawer-footer">
+      <div class="page-nav-group">
+        <button id="drawerPrevPageBtn" type="button" class="btn btn-sm">
+          <svg class="icon-xs" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:14px;height:14px;flex-shrink:0;">
+            <polyline points="15 18 9 12 15 6"></polyline>
+          </svg>
+          <span>Prev</span>
+        </button>
+        <span class="page-indicator" id="drawerPageIndicator">0 / 0</span>
+        <button id="drawerNextPageBtn" type="button" class="btn btn-sm">
+          <span>Next</span>
+          <svg class="icon-xs" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:14px;height:14px;flex-shrink:0;">
+            <polyline points="9 18 15 12 9 6"></polyline>
+          </svg>
+        </button>
+      </div>
+
+      <button id="copyCitationBtn" type="button" class="btn btn-gold-soft btn-sm">
+        <svg class="icon-xs" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" style="width:14px;height:14px;flex-shrink:0;">
+          <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+          <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+        </svg>
+        <span>Copy Citation</span>
+      </button>
+    </div>
+  </aside>
+
+  <!-- Case Library Modal -->
+  <div class="modal-overlay" id="libraryModal" role="dialog" aria-modal="true" aria-labelledby="libraryModalTitle" aria-hidden="true">
+    <div class="modal-dialog is-wide">
+      <div class="modal-header">
+        <div>
+          <h2 class="modal-title" id="libraryModalTitle">Case Library</h2>
+          <p class="modal-sub">Saved Cross-Exmine dossiers via <code>GET / POST /api/library</code>.</p>
+        </div>
+        <button type="button" class="btn btn-ghost btn-icon btn-sm" data-close-modal="libraryModal" aria-label="Close Case Library">
+          <svg class="icon-sm" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:16px;height:16px;flex-shrink:0;">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+      <div class="modal-body">
+        <div class="table-toolbar">
+          <div class="search-input-wrap" style="max-width:340px;">
+            <svg class="icon-xs" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:14px;height:14px;flex-shrink:0;">
+              <circle cx="11" cy="11" r="8"></circle>
+              <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+            </svg>
+            <input id="librarySearchInput" type="search" class="text-input" placeholder="Search saved cases, court, or crime no…" />
+          </div>
+          <button id="saveCurrentFromLibraryBtn" type="button" class="btn btn-gold-soft btn-sm">
+            + Save Active Case
+          </button>
+        </div>
+        <div class="library-grid" id="libraryGrid"></div>
+      </div>
+      <div class="modal-footer">
+        <span class="font-mono" style="font-size:11px;color:var(--text-muted);">Backend Library Sync</span>
+        <button type="button" class="btn btn-sm" data-close-modal="libraryModal">Done</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Deduplicated .txt Brief Preview Modal -->
+  <div class="modal-overlay" id="briefModal" role="dialog" aria-modal="true" aria-labelledby="briefModalTitle" aria-hidden="true">
+    <div class="modal-dialog is-wide">
+      <div class="modal-header">
+        <div>
+          <h2 class="modal-title" id="briefModalTitle">Courtroom Brief Preview (.txt)</h2>
+          <p class="modal-sub">Every inline citation is normalized and deduplicated before export.</p>
+        </div>
+        <button type="button" class="btn btn-ghost btn-icon btn-sm" data-close-modal="briefModal" aria-label="Close brief preview">
+          <svg class="icon-sm" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:16px;height:16px;flex-shrink:0;">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+      <div class="modal-body">
+        <div class="filter-bar" style="margin-bottom:10px;">
+          <span class="pill pill-emerald" id="briefDedupBadge">0 duplicate citations detected</span>
+          <span class="font-mono" style="font-size:11px;color:var(--text-muted);" id="briefMaskModeNote">PII Shield: Active (masked)</span>
+        </div>
+        <pre class="code-pre" id="briefPreviewPre"></pre>
+      </div>
+      <div class="modal-footer">
+        <button id="copyBriefBtn" type="button" class="btn btn-sm">
+          <svg class="icon-xs" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" style="width:14px;height:14px;flex-shrink:0;">
+            <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+          </svg>
+          <span>Copy Brief</span>
+        </button>
+        <button id="downloadBriefBtn" type="button" class="btn btn-gold btn-sm">
+          <svg class="icon-xs" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" style="width:14px;height:14px;flex-shrink:0;">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+            <polyline points="7 10 12 15 17 10"></polyline>
+            <line x1="12" y1="15" x2="12" y2="3"></line>
+          </svg>
+          <span>Download .txt</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div class="toast-container" id="toastContainer" aria-live="polite" aria-atomic="true"></div>
+
+  <script src="./script.js"></script>
+</body>
+</html>
