@@ -1,5 +1,6 @@
 (() => {
-  const API_BASE = "https://cross-exmine-2027.onrender.com";
+  // Same-origin API base when Frontend is served directly by Render FastAPI
+  const API_BASE = "";
 
   const state = {
     stagedFiles: [],
@@ -345,18 +346,19 @@
 
   async function checkBackendHealth() {
     const statusEl = $("backendStatusText");
+    const originLabel = window.location.origin || "same-origin";
     try {
       const res = await fetch(`${API_BASE}/health`, { cache: "no-store" });
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       const data = await res.json();
       if (statusEl) {
-        statusEl.textContent = `API Online · ${API_BASE} (${data.engine || "fastapi"})`;
+        statusEl.textContent = `API Online · ${originLabel} (${data.engine || "fastapi"})`;
         statusEl.classList.add("is-online");
         statusEl.classList.remove("is-offline");
       }
     } catch {
       if (statusEl) {
-        statusEl.textContent = `API Offline · ${API_BASE}`;
+        statusEl.textContent = `API Offline · ${originLabel}`;
         statusEl.classList.add("is-offline");
         statusEl.classList.remove("is-online");
       }
