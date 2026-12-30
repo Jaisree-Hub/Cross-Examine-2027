@@ -7,6 +7,7 @@
     piiShieldEnabled: true,
     activeDossier: null,
     customCaseName: "",
+    caseNameDirty: false,
     chronoFilter: "all",
     piiFilter: "all",
     piiSearch: "",
@@ -53,6 +54,26 @@
       .replace(/</g, "&lt;")
       .replace(/>/g, "&gt;")
       .replace(/"/g, "&quot;");
+  }
+
+  function deriveTitleFromFiles(files) {
+    const list = Array.isArray(files) ? files : [];
+    if (!list.length) return "";
+    const first = list[0]?.name || "";
+    const base = first.replace(/\.(pdf|txt)$/i, "").replace(/[_-]+/g, " ").trim();
+    if (!base) return "";
+    const formatted = base.replace(/\b\w/g, (ch) => ch.toUpperCase());
+    return list.length > 1 ? `${formatted} (+${list.length - 1} more)` : formatted;
+  }
+
+  function setCaseNameField(value, { markDirty = false } = {}) {
+    const clean = String(value ?? "").trim();
+    state.customCaseName = clean;
+    state.caseNameDirty = Boolean(markDirty && clean);
+    const input = $("lawyerCaseNameInput");
+    if (input && input.value !== clean) {
+      input.value = clean;
+    }
   }
 
   function deriveBundleFilesLabel(dossier = state.activeDossier) {
@@ -135,7 +156,7 @@
       btn.type = "button";
       btn.className = "btn btn-ghost btn-sm";
       btn.textContent = "Clear";
-      btn.title = "Clear active workspace view";
+      btn.title = "Clear active workspace and case name";
       btn.style.cssText =
         "margin-left:6px;padding:5px 11px;font-size:12px;border-radius:8px;align-self:center;border:1px solid rgba(255,255,255,0.12);color:var(--text-muted);background:transparent;";
       btn.addEventListener("mouseenter", () => {
@@ -157,8 +178,7 @@
     if (titleEl && !$("lawyerCaseNameBox")) {
       const box = document.createElement("div");
       box.id = "lawyerCaseNameBox";
-      box.style.cssText =
-        "display:flex;align-items:center;gap:8px;margin:10px 0 6px;";
+      box.style.cssText = "display:flex;align-items:center;gap:8px;margin:10px 0 6px;";
 
       const input = document.createElement("input");
       input.id = "lawyerCaseNameInput";
@@ -175,9 +195,11 @@
         input.style.borderColor = "rgba(212,175,55,0.34)";
       });
       input.addEventListener("input", () => {
-        state.customCaseName = input.value.trim();
+        const trimmed = input.value.trim();
+        state.customCaseName = trimmed;
+        state.caseNameDirty = trimmed.length > 0;
         const displayName =
-          state.customCaseName || state.activeDossier?.title || "Ready for Counsel Scrutiny";
+          trimmed || state.activeDossier?.title || "Ready for Counsel Scrutiny";
         titleEl.textContent = displayName;
         if (state.activeDossier) {
           state.activeDossier.title = displayName;
@@ -386,10 +408,20 @@
         throw new Error(`Analyze failed (${res.status}): ${errText.slice(0, 180)}`);
       }
       const dossier = await res.json();
-      if (state.customCaseName) {
-        dossier.title = state.customCaseName;
-        dossier.caseName = state.customCaseName;
-      }
+      // Drop stale ID from any previously loaded case
+      delete dossier.id;
+
+      const typedName = ($("lawyerCaseNameInput")?.value || "").trim();
+      const derivedName = deriveTitleFromFiles(state.stagedFiles);
+      const chosenTitle =
+        state.caseNameDirty && typedName
+          ? typedName
+          : dossier.caseName || dossier.title || derivedName || "Analyzed Bundle";
+
+      dossier.title = chosenTitle;
+      dossier.caseName = chosenTitle;
+      setCaseNameField(chosenTitle, { markDirty: false });
+
       hydrateDossier(dossier);
       showToast("Bundle analysis complete.", "success");
     } catch (err) {
@@ -417,8 +449,9 @@
     state.activeDossier = null;
     state.drawerPages = [];
     state.drawerIndex = 0;
+    setCaseNameField("", { markDirty: false });
 
-    const defaultTitle = state.customCaseName || "Ready for Counsel Scrutiny";
+    const defaultTitle = "Ready for Counsel Scrutiny";
     syncTopCaseHeader("BRIEF READY", defaultTitle);
 
     if ($("caseNumberText")) $("caseNumberText").textContent = "BRIEF READY";
@@ -477,7 +510,7 @@
     if ($("piiCountPan")) $("piiCountPan").textContent = "0";
     if ($("piiTotalNote")) $("piiTotalNote").textContent = "0 entities shielded";
 
-    showToast("Cleared workspace content.", "info");
+    showToast("Cleared workspace and case name.", "info");
   }
 
   function hydrateDossier(dossier) {
@@ -490,12 +523,12 @@
 
     const d = state.activeDossier;
     const caseNum = d.caseNumber || d.case_number || "CASE-2027";
-    const title = state.customCaseName || d.caseName || d.title || "Analyzed Bundle";
+    const title = d.caseName || d.title || state.customCaseName || "Analyzed Bundle";
     d.title = title;
     d.caseName = title;
+    setCaseNameField(title, { markDirty: false });
 
     syncTopCaseHeader(caseNum, title);
-    if ($("lawyerCaseNameInput")) $("lawyerCaseNameInput").value = title;
     syncCaseFilesHint(d);
 
     if ($("caseNumberText")) $("caseNumberText").textContent = caseNum;
@@ -1010,7 +1043,7 @@
       `;
       card.querySelector(".load-case-btn")?.addEventListener("click", () => {
         const restored = { ...payload, title: caseName, caseName };
-        state.customCaseName = caseName;
+        setCaseNameField(caseName, { markDirty: true });
         hydrateDossier(restored);
         closeModal("libraryModal");
         showToast("Dossier loaded.", "success");
@@ -1027,7 +1060,7 @@
     if (state.isSavingCase) return;
 
     const chosenName = getActiveCaseName();
-    state.customCaseName = chosenName;
+    setCaseNameField(chosenName, { markDirty: true });
 
     const base = state.activeDossier || {
       caseNumber: $("caseNumberText")?.textContent || "CASE-2027",
