@@ -20,7 +20,7 @@ from verifier import (
     extract_pii,
 )
 
-app = FastAPI(title="Cross-Exmine Hackathon 2027 Backend")
+app = FastAPI(title="Cross-Examine Hackathon 2027 Backend")
 
 app.add_middleware(
     CORSMiddleware,
